@@ -9,7 +9,9 @@
 ## 中文简介
 
 ### 这是什么
-
+多年前做的一个项目，在文件夹里吃灰，给大家一个不同的思路。
+当时为了嵌入式产品线，能随NCNN快速的迭代。把算法工程师和嵌入式产品拉到一个时空。
+在windows,linux,QSEE,L4等平台验证过。
 **ncnn2c** 是腾讯开源推理框架 [ncnn](https://github.com/Tencent/ncnn) 的 **纯 C 语言重写版本**。
 
 ncnn 原本使用 C++ 编写。为了在缺少 C++ 运行时（no libstdc++ / no STL / no exceptions / no RTTI）的嵌入式环境中部署，作者将 ncnn 的核心代码逐层翻译为 C99，并自行重写了它所依赖的 C++ 标准库组件（`vector`、`list`），最终得到一个 **不依赖任何 C++ 运行时** 的自包含推理库。
@@ -186,7 +188,9 @@ cnnfinger_get_raw_feature2(roi, &in, &out, &l1, &l2, &l3);
 ## English Introduction
 
 ### What is this
-
+A project I worked on many years ago, and I found dust in a folder, giving everyone a different perspective.
+At that time, in order to have an embedded product line that could iterate quickly with NCNN. Bring algorithm engineers and embedded products together in time and space.
+Verified on platforms such as Windows, Linux, QSEE, L4, etc.
 **ncnn2c** is a **pure-C rewrite** of [ncnn](https://github.com/Tencent/ncnn), Tencent's open-source mobile inference framework.
 
 ncnn was originally written in C++. To deploy into embedded targets that lack a C++ runtime (no libstdc++, no STL, no exceptions, no RTTI), the author translated ncnn's core layer by layer into C99 and re-implemented the C++ standard-library components it depends on (`vector`, `list`). The result is a **self-contained inference library with zero C++ runtime dependencies**.
