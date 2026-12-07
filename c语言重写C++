@@ -1,0 +1,93 @@
+1.C里面通常不能重载.考虑到通用性，需要换函数名，建议函数名加参数类型名后缀；
+
+2.类中未被virtual修饰的函数，不用函数指针的方式，将结构体指针作为第一个参数传入，使用类名_函数命名方式。
+   class a{
+   int xxx;
+   int func(float x);
+   }
+   ----------------------------------------------------
+   typedef struct _a{
+   int xxx;
+   } a;
+   int a_func(a*,float x);
+   ----------------------------------------------------------
+
+3.构造函数，析构函数，友元函数，在头文件中写成全局函数，如init类函数，deinit类函数;
+   class abc{
+      int xxx;
+      abc();
+      ~abc();
+   }
+   ------------------------
+   typedef struct _abc{
+   int xxx;
+   } abc;
+   void abc_init(abc *a) {a->xxx = 0;}
+   abc abc_default_init() { abc newabc; newabc.xxx = 0; return newabc;}
+   void a_deinit(abc *a) {}
+   -----------------------------------
+
+4.类里的virtual 函数需要继承类函数，需要写成函数指针赋值的形式，并构造函数指针赋值
+   class abc{
+            int xxx;
+            virtual int func(float x);
+            abc();
+            ~abc();
+            }
+   -----------------------------------------------
+   typedef struct _abc{
+      int xxx;
+      int (*func)(float x);
+   } abc;
+
+   int func(float x); =>
+   static int _abc_func(float x)
+      {return x};
+   
+   abc_int(abc *a){
+      a->func = _abc_func;
+   }
+   abc_deinit
+   ---------------------------------------------------
+5.继承
+   typedef struct A{
+      int val;
+   }A;
+   typedef struct B{
+      A a;
+      float valf;
+   }B;
+6.使用
+   struct a = a_default_init();
+   a_init(&a);
+   a_func(&a);
+   a.func(&a, arg1, arg2);
+   a_deinit(&a)
+
+7.关于Mat类型中引用计数的处理：
+   Mat对象中有引用计数 refcount，在进行赋值（通过重载赋值操作符）、拷贝构造、显示调用addref()时+1，进行析构、release时-1。
+   在C++中，临时（局部）变量在出作用域时会自动调用析构，从而能够减引用计数。
+   而在C语言中，没有这种机制，因此在改写Mat的赋值相关代码时，需要特殊处理，不宜将所有赋值语句使用Mat_assignment替代。
+修改方案：
+   临时变量与临时变量的成员参数，由于在出作用域后执行析构，且operator=重载与析构函数的实现，抛开引用计数部分，其实就是浅拷贝。
+因此针对临时变量与局部变量作为左值或者右值操作数的时候，都选择直接=赋值，利用C语言结构体的浅拷贝。
+   在针对全局变量、传入参以及作为传入参成员变量的赋值时：
+   1）如果作为左值，先执行 Mat_release，再使用=赋值；
+   2）如果作为右值，使用 Mat_assignment；
+   3）如果左值与右值皆非临时变量，直接使用 Mat_assignment；
+
+8.关于Mat类型资源管理的处理：
+   通过以下接口创建的Mat对象都应该显式调用Mat_release进行释放（Mat_assignment中也有Mat_release)
+   Mat_vec_init, Mat_image_init, Mat_dim_init,
+   Mat_packed_xxx_init, Mat_clone, Mat_xxx_reshape, Mat_from_float16
+   另外，需要注意的是，vector_set_data 使用的是memcpy，因此在这种情况下refcount不会增加，此时需显式调用Mat_addref。
+   而从一个vector中取出，放入另一个vector的情况下，不需要调用 Mat_addref。
+   综上两条，对于临时变量被置入vector的情况，该临时变量可以不调用Mat_release，也就不用调用Mat_addref。
+
+
+
+一，改写C++标准库，编译通过，验证 vector list allocator pair ，参考https://developer.gnome.org/glib/
+二，改写接口类，基础类，编译通过，验证  blob option mat layer net
+三，改编译器，g++->gcc,编译通过，验证
+
+

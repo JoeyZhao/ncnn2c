@@ -1,0 +1,8 @@
+7767517
+6 7
+Input                    data                     0 1 data
+Input          		     coord1                   0 1 coord1 0=1
+ROIAlign                 roialign1                2 1 data coord1 roialign1 0=5 1=5 2=1.000000e+00
+Noop					 noop1                    0 1 noop1 
+Convolution              conv1                    1 1 roialign1 conv1 0=128 1=5 6=819200
+Permute          		 per1                     1 1 conv1 per1 0=3
